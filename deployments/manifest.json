@@ -1,0 +1,32 @@
+{
+  "_comment": [
+    "The official CIP-113 core deployments, one entry per network. See documentation/DEPLOYMENTS.md.",
+    "Each <network>.json is the bootstrap record, byte for byte as published by the reference platform (cardano-foundation/cip113-programmable-tokens-platform, src/programmable-tokens-offchain-java/src/main/resources/protocol-bootstraps-<network>.json) and served live at https://<network>-indexer.programmabletokens.xyz/api/v1/protocol/bootstrap.",
+    "core_commit is the commit of THIS repository whose plutus.json the deployment was built from; blueprint_sha256 is that file's sha256.",
+    "always_fail_nonce is the operator-chosen nonce applied to always_fail. The bootstrap record stores only the resulting hash; the nonces here come from each deployment's uplc.link registration. null would mean the nonce is unknown, and verification would take the recorded hash as given.",
+    "Verify with: python3 .github/scripts/verify-deployment.py"
+  ],
+  "networks": {
+    "mainnet": {
+      "record": "mainnet.json",
+      "core_version": "0.0.1",
+      "core_commit": "6b75ba3286b4692ca23059ff51285db357fb09c6",
+      "blueprint_sha256": "b6c8cb096a15e02f1b9c719fb8c617b624c1aa7719f2258d45faa3e8f144e7b9",
+      "always_fail_nonce": "b39cf512c7e73fcdff5c3c2cc99bb1b1e9a15e3d0fac1e36f44730c2"
+    },
+    "preprod": {
+      "record": "preprod.json",
+      "core_version": "0.0.1",
+      "core_commit": "6b75ba3286b4692ca23059ff51285db357fb09c6",
+      "blueprint_sha256": "b6c8cb096a15e02f1b9c719fb8c617b624c1aa7719f2258d45faa3e8f144e7b9",
+      "always_fail_nonce": "5f070651af5458308d3b422c87fe0ac5cb1c5669a9418d7e9a09a5ee"
+    },
+    "preview": {
+      "record": "preview.json",
+      "core_version": "0.0.1",
+      "core_commit": "6b75ba3286b4692ca23059ff51285db357fb09c6",
+      "blueprint_sha256": "b6c8cb096a15e02f1b9c719fb8c617b624c1aa7719f2258d45faa3e8f144e7b9",
+      "always_fail_nonce": "4fe6355b49d3ed37cdd8e234afc308ec1cf2d8a2d8bb54f5be984c45"
+    }
+  }
+}

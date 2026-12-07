@@ -34,8 +34,10 @@ This codebase has been adapted to align with the requirements of **CIP-113**, wh
 
 This codebase has undergone professional security audits. The findings have
 been resolved or explicitly acknowledged as residual design limitations, as
-described in the applicable audit reports. An audit does not by itself
-guarantee production safety. CIP-113 has been accepted by the CIP editors and
+described in the applicable audit reports
+([protocol audit](./documentation/audit/cip-113-programmable-tokens-audit-report.pdf),
+[upgradability audit](./documentation/audit/cip-113-programmable-tokens-upgradability-audit-report.pdf)).
+An audit does not by itself guarantee production safety. CIP-113 has been accepted by the CIP editors and
 is awaiting merge — see the [CIP-113 pull request](https://github.com/cardano-foundation/CIPs/pull/444).
 
 ---
@@ -43,6 +45,24 @@ is awaiting merge — see the [CIP-113 pull request](https://github.com/cardano-
 ## Overview
 
 CIP-113 defines the core framework for programmable tokens on Cardano: the shared custody model, on-chain registry, and validation coordination. The actual rules that specific programmable tokens must obey (e.g. denylist checks, freeze-and-seize) are defined in **modules** — pluggable rule sets that operate within the CIP-113 framework. This repository contains the core standard implementation; example modules live in the [platform repository](https://github.com/cardano-foundation/cip113-programmable-tokens-platform/tree/main/src/modules).
+
+## Official Deployments
+
+The core framework is deployed once per network, and every programmable token on
+that network shares it. All three official deployments run core `0.0.1`
+([`v0.0.1`](https://github.com/cardano-foundation/cip113-programmable-tokens/releases/tag/v0.0.1)).
+Every deployed script hash is recomputed from this repository's source in CI.
+
+| Network | Bootstrap transaction | Registry policy |
+|---|---|---|
+| Mainnet | [`bfefbd22…650cdb72`](https://cexplorer.io/tx/bfefbd222e40d88f5d4454e92b24062533070f41a3e25c0a23383264650cdb72) | [`484e733d…d60e3075`](https://cexplorer.io/policy/484e733d122af44e6101988bcc47ed261a7af5c43c797e89d60e3075) |
+| Preprod | [`f4118e53…88f5c896`](https://preprod.cexplorer.io/tx/f4118e53fc0fac1dddf96c6dcc3b4670265f25558d9943feb4ee564488f5c896) | [`3083d387…d409222a`](https://preprod.cexplorer.io/policy/3083d387537f9318b6ff5aeab7de5f5629d26495319b8fafd409222a) |
+| Preview | [`8e9668a6…c83d00f9`](https://preview.cexplorer.io/tx/8e9668a6432ea4567bb1deba919c0f76adcce8373d6d89d1a06faee2c83d00f9) | [`e5b339ef…e0fec09a`](https://preview.cexplorer.io/policy/e5b339ef5b16d6c460759aca1d60e5e045a6f01da4a11b4ee0fec09a) |
+
+Script hashes, reference-script UTxOs, the upgrade authority on each network, the
+deployment settings (unfracking is disabled) and how to verify all of it are in
+**[Deployments](./documentation/DEPLOYMENTS.md)**. The machine-readable records
+are in [`deployments/`](./deployments/).
 
 ## What Are Programmable Tokens?
 
@@ -58,7 +78,7 @@ Programmable tokens are **native Cardano assets** with an additional layer of va
 - 🚫 **Freeze & Seize** — Optional issuer controls for regulatory compliance
 - ⚡ **Direct-Index Registry Proofs** — A membership (or non-membership) proof is a direct index into the reference inputs, so cost is constant in the size of the registry: `third_party` resolves the index directly (`validators/third_party.ak:91`), while `transfer` builds a lookup over the reference-input list (`lib/registry_node.ak:83-108`)
 - 🔗 **Native Asset Based** — Built on Cardano's native token infrastructure with no hard fork required
-- 🧹 **Unfracking** — Holder-driven UTxO restructuring that lets a holder move one policy out of a co-mingled UTxO, so a freeze on it cannot strand the others. Single-policy outputs are the canonical construction, not a rule the validator enforces
+- 🧹 **Unfracking** — Holder-driven UTxO restructuring that lets a holder move one policy out of a co-mingled UTxO, so a freeze on it cannot strand the others. Single-policy outputs are the canonical construction, not a rule the validator enforces. Disabled in the official `0.0.1` deployments (see [Deployments](./documentation/DEPLOYMENTS.md#deployment-configuration))
 - 🧩 **Extensible** — Support for denylists, allowlists, time-locks, and custom policies
 
 ## Use Cases
@@ -145,6 +165,7 @@ since it regenerates `plutus.json` from current source. See
 - **[Control Scope & Third-Party Actions](./documentation/03-CONTROL-SCOPE-AND-THIRD-PARTY-ACTIONS.md)** — What issuers can and cannot do: third-party action scope and registry lifecycle authority
 - **[Developing Modules](./documentation/09-DEVELOPING-MODULES.md)** — Guide for implementing new modules (issuance, transfer, and third-party logic)
 - **[Integration Guides](./documentation/08-INTEGRATION-GUIDES.md)** — For wallet developers, indexers, and dApp developers
+- **[Deployments](./documentation/DEPLOYMENTS.md)** — The official mainnet, preprod and preview deployments: transactions, script hashes, upgrade authority, explorer links and how to verify them
 
 ## Core Components
 

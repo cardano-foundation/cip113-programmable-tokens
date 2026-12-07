@@ -317,6 +317,7 @@ Now that you understand what programmable tokens are and why they exist, you can
 
 - **[Architecture](./02-ARCHITECTURE.md)** - System design, validator coordination, on-chain data structures, and validation flows
 - **[Developing Modules](./09-DEVELOPING-MODULES.md)** - Guide for implementing new modules with custom compliance logic
+- **[Deployments](./DEPLOYMENTS.md)** - The official mainnet, preprod and preview deployments and how to verify them
 
 ### Try It Out
 

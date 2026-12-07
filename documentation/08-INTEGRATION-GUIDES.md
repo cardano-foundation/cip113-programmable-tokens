@@ -70,6 +70,10 @@ The `expect Some(Inline(stake_cred))` on the first line is load-bearing: a PLB o
 
 ## Deriving Protocol and Registry Identifiers
 
+The concrete values these derivations produce on mainnet, preprod and preview,
+with the reference-script UTxOs to build against, are recorded in
+[Deployments](./DEPLOYMENTS.md).
+
 ### The registry and params addresses
 
 Both the registry and the protocol-params UTxO resolve to a single applied

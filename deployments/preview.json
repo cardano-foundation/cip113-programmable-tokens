@@ -1,0 +1,96 @@
+[
+  {
+    "schemaVersion": 3,
+    "txHash": "8e9668a6432ea4567bb1deba919c0f76adcce8373d6d89d1a06faee2c83d00f9",
+    "protocolParams": {
+      "txInput": {
+        "txHash": "529425c34280c68e81b384a2f12c355c1258578b152ebb5f6116d26cdb0b6da0",
+        "outputIndex": 7
+      },
+      "policyId": "1d2026310c70f07ac25e39d591055723f5f8a84ac0de229eb0525720",
+      "utxo": {
+        "txHash": "8e9668a6432ea4567bb1deba919c0f76adcce8373d6d89d1a06faee2c83d00f9",
+        "outputIndex": 0
+      }
+    },
+    "programmableLogicBase": {
+      "scriptHash": "35622813d81ba2d6e068c7d52f6fdad5aa2a5d84b212ec3e28716c16"
+    },
+    "transfer": {
+      "scriptHash": "5fe7c82a32a69e5839e9da77e1e9992c1e55f7d372c3d58d8f744ef7"
+    },
+    "thirdParty": {
+      "scriptHash": "4c601638f4ee5ad3ba71d4d1b8a0b24b9117b7b3a679c66a96dfb7c6"
+    },
+    "unfracking": {
+      "scriptHash": "2798c1fcdc5f2b2b4ab9a72ce68add485d81915c5430e4ac79afc87b"
+    },
+    "programmableLogicGlobal": {
+      "scriptHash": "3b212b37b1a1fb334539c42e7473376a7fc15b60c26ae0fd4d06279e",
+      "unfrackingParameter": "00000000000000000000000000000000000000000000000000000000"
+    },
+    "maxInlineDatumBytes": 1024,
+    "issuanceLogic": {
+      "scriptHash": "621131d2df1acfdad5928a34572834cde904502441d6d41c642a10f6"
+    },
+    "upgradeMultisig": {
+      "scriptHash": "03322dd0912f1c36b67cce2aa5cebe8ff1dde6c7dbf365206b07e2fd",
+      "txInput": {
+        "txHash": "50db132d3dae0873eb65733b3c64ad19d054452ee236ed1d67fd887824f5057d",
+        "outputIndex": 5
+      },
+      "utxo": {
+        "txHash": "1b8b96d4e95d5d0a4bd43bbc6859e4d56bf029b0e12ac0e2b5e954d7296f15bd",
+        "outputIndex": 0
+      }
+    },
+    "upgradeAuthority": {
+      "type": "script",
+      "hash": "03322dd0912f1c36b67cce2aa5cebe8ff1dde6c7dbf365206b07e2fd"
+    },
+    "issuance": {
+      "txInput": {
+        "txHash": "8d851d35445842753ec5189a67de01a9570618af335a26f0b6764f2d77841780",
+        "outputIndex": 5
+      },
+      "policyId": "aed824ff0432c6e40c4cc7381890496dd5bcb9e2fa39af7c8abd88c3",
+      "alwaysFailScriptHash": "f56ecc476fe566d166e9f9cbf3eb935f2f939247abe44bf746a8d16a"
+    },
+    "registry": {
+      "txInput": {
+        "txHash": "529425c34280c68e81b384a2f12c355c1258578b152ebb5f6116d26cdb0b6da0",
+        "outputIndex": 7
+      },
+      "issuanceScriptHash": "aed824ff0432c6e40c4cc7381890496dd5bcb9e2fa39af7c8abd88c3",
+      "scriptHash": "e5b339ef5b16d6c460759aca1d60e5e045a6f01da4a11b4ee0fec09a"
+    },
+    "programmableBaseRefInput": {
+      "txHash": "f543e7b8126102afa7bae9e790d5616d8eff0671635900d9bf33c21a72ccb6dd",
+      "outputIndex": 0
+    },
+    "programmableLogicGlobalRefInput": {
+      "txHash": "f543e7b8126102afa7bae9e790d5616d8eff0671635900d9bf33c21a72ccb6dd",
+      "outputIndex": 1
+    },
+    "transferRefInput": {
+      "txHash": "f543e7b8126102afa7bae9e790d5616d8eff0671635900d9bf33c21a72ccb6dd",
+      "outputIndex": 2
+    },
+    "thirdPartyRefInput": {
+      "txHash": "f543e7b8126102afa7bae9e790d5616d8eff0671635900d9bf33c21a72ccb6dd",
+      "outputIndex": 3
+    },
+    "unfrackingRefInput": {
+      "txHash": "f543e7b8126102afa7bae9e790d5616d8eff0671635900d9bf33c21a72ccb6dd",
+      "outputIndex": 4
+    },
+    "issuanceLogicRefInput": {
+      "txHash": "f543e7b8126102afa7bae9e790d5616d8eff0671635900d9bf33c21a72ccb6dd",
+      "outputIndex": 5
+    },
+    "upgradeMultisigRefInput": {
+      "txHash": "f543e7b8126102afa7bae9e790d5616d8eff0671635900d9bf33c21a72ccb6dd",
+      "outputIndex": 6
+    }
+  }
+]

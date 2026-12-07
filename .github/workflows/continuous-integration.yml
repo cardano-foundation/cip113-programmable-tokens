@@ -10,6 +10,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # verify-deployment.py reads plutus.json at each deployment's
+          # recorded commit, which a shallow clone does not have.
+          fetch-depth: 0
       - uses: aiken-lang/setup-aiken@v1
         with:
           version: v1.1.23
@@ -24,3 +28,7 @@ jobs:
       # those anchors rot silently -- a comment-only edit moves every line
       # below it and no test notices. This fails the build instead.
       - run: python3 .github/scripts/check-doc-line-citations.py
+      # The official deployments (deployments/) are recorded as script hashes.
+      # Recompute every one from plutus.json at the commit each was built
+      # from, so a record that stops matching the code fails the build.
+      - run: python3 .github/scripts/verify-deployment.py
