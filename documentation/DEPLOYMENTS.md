@@ -47,21 +47,25 @@ Each record was checked in three independent ways, as of 2026-12-04:
 
 | Check | Mainnet | Preprod | Preview |
 |---|---|---|---|
-| **Recomputed from source.** [`verify-deployment.py`](../.github/scripts/verify-deployment.py) applies the recorded parameters to `plutus.json` at `6b75ba3` and compares every hash. CI runs it on every build. | ✅ all | ✅ all ¹ | ✅ all ¹ |
-| **[uplc.link](https://uplc.link/registry).** The source-verification registry built every script from this repository at `6b75ba3` and matched the on-chain hashes, recorded on chain under metadata label 1984. | ✅ all 11 core scripts | not registered | not registered |
+| **Recomputed from source.** [`verify-deployment.py`](../.github/scripts/verify-deployment.py) applies the recorded parameters to `plutus.json` at `6b75ba3` and compares every hash. CI runs it on every build. | ✅ all | ✅ all | ✅ all |
+| **uplc.link** ([mainnet](https://uplc.link/registry), [preprod](https://preprod.uplc.link/registry), [preview](https://preview.uplc.link/registry)). The source-verification registry built every script from this repository at `6b75ba3` and matched the on-chain hashes, recorded on chain under metadata label 1984. | ✅ all 11 core scripts | ✅ all 11 core scripts | ✅ all 11 core scripts |
 | **On chain.** The protocol-params datum names exactly the recorded dispatcher, `issuance_logic`, `transfer`, `third_party` and upgrade authority, with no pending handover. Every reference-script UTxO is unspent and carries the recorded script. | ✅ | ✅ | ✅ |
 
-¹ The `always_fail` nonce was not recorded for the testnets, only the
-resulting hash. Verification takes that hash as given; everything parameterised
-on it (the issuance template policy, then the registry, and so on) is
-recomputed. On mainnet the nonce is known from the uplc.link registration, so
-`always_fail` is recomputed too.
+Each deployment registered itself with uplc.link **inside its own bootstrap
+transaction**. That registration is also where the `always_fail` nonce comes
+from: the bootstrap record stores only the resulting hash, so the nonces are
+copied into [`deployments/manifest.json`](../deployments/manifest.json).
 
-On mainnet the deployment registered itself with uplc.link **inside its own
-bootstrap transaction** `bfefbd22…`. Look up any mainnet script by hash at
-`https://api.uplc.link/api/v1/scripts/by-hash/<hash>` (the links in the
-[Mainnet](#mainnet) tables), or search the
-[registry](https://uplc.link/registry) for `cip113-programmable-tokens`.
+Each network has its own uplc.link instance. Look up a script by hash at
+`https://api.uplc.link`, `https://preprod-api.uplc.link` or
+`https://preview-api.uplc.link`, under `/api/v1/scripts/by-hash/<hash>` (the
+links in the per-network tables below).
+
+> **A "VERIFIED" entry on uplc.link is not by itself the official deployment.**
+> Many test and development deployments of the same code are registered too,
+> especially on the testnets, and every one of them verifies. The official
+> deployment is the entry whose transaction is the **bootstrap transaction**
+> listed on this page.
 
 ## Deployment configuration
 
@@ -201,17 +205,17 @@ Record: [`deployments/preprod.json`](../deployments/preprod.json) · live: `http
 
 | Validator | Script hash | Reference script UTxO |
 |---|---|---|
-| `programmable_logic_base` (custody — every holder's payment credential) | [`be59f7750a5d947bb649e70d574d066791ec34a1dfee2a087c8511e3`](https://preprod.cexplorer.io/script/be59f7750a5d947bb649e70d574d066791ec34a1dfee2a087c8511e3) | [`e24679be141c1b99a49f47fcdc3e46ad09571baf0f8fa0d5b0d6094d55267b59#0`](https://preprod.cexplorer.io/tx/e24679be141c1b99a49f47fcdc3e46ad09571baf0f8fa0d5b0d6094d55267b59) |
-| `programmable_logic_global` (dispatcher) | [`b4e81fa9a3291025cd279067daf4e43578d4c3f759e5490958f58cf6`](https://preprod.cexplorer.io/script/b4e81fa9a3291025cd279067daf4e43578d4c3f759e5490958f58cf6) | [`e24679be141c1b99a49f47fcdc3e46ad09571baf0f8fa0d5b0d6094d55267b59#1`](https://preprod.cexplorer.io/tx/e24679be141c1b99a49f47fcdc3e46ad09571baf0f8fa0d5b0d6094d55267b59) |
-| `transfer` | [`5ff03dd084ec86a164dbf9bfe890605fe9fcba8d6657328eab8bb350`](https://preprod.cexplorer.io/script/5ff03dd084ec86a164dbf9bfe890605fe9fcba8d6657328eab8bb350) | [`e24679be141c1b99a49f47fcdc3e46ad09571baf0f8fa0d5b0d6094d55267b59#2`](https://preprod.cexplorer.io/tx/e24679be141c1b99a49f47fcdc3e46ad09571baf0f8fa0d5b0d6094d55267b59) |
-| `third_party` | [`4bd96a9082194ff43ddd10d3092167f5856375959ff0ca1e1478ef6a`](https://preprod.cexplorer.io/script/4bd96a9082194ff43ddd10d3092167f5856375959ff0ca1e1478ef6a) | [`e24679be141c1b99a49f47fcdc3e46ad09571baf0f8fa0d5b0d6094d55267b59#3`](https://preprod.cexplorer.io/tx/e24679be141c1b99a49f47fcdc3e46ad09571baf0f8fa0d5b0d6094d55267b59) |
-| `unfracking` (deployed, not reachable — see below) | [`e0a7938719cf21dfb39454c6dfb180207c52b006c02293b9cce37f18`](https://preprod.cexplorer.io/script/e0a7938719cf21dfb39454c6dfb180207c52b006c02293b9cce37f18) | [`e24679be141c1b99a49f47fcdc3e46ad09571baf0f8fa0d5b0d6094d55267b59#4`](https://preprod.cexplorer.io/tx/e24679be141c1b99a49f47fcdc3e46ad09571baf0f8fa0d5b0d6094d55267b59) |
-| `issuance_logic` | [`23b58b985141fe5ffd2eb93c5ee4fa0e11d46a934c2837c0230071fd`](https://preprod.cexplorer.io/script/23b58b985141fe5ffd2eb93c5ee4fa0e11d46a934c2837c0230071fd) | [`e24679be141c1b99a49f47fcdc3e46ad09571baf0f8fa0d5b0d6094d55267b59#5`](https://preprod.cexplorer.io/tx/e24679be141c1b99a49f47fcdc3e46ad09571baf0f8fa0d5b0d6094d55267b59) |
-| `upgrade_multisig` (upgrade authority) | [`2bb086c379276cbdd8571eecbc16c33512a93068d6a2359ab63b2e1b`](https://preprod.cexplorer.io/script/2bb086c379276cbdd8571eecbc16c33512a93068d6a2359ab63b2e1b) | [`e24679be141c1b99a49f47fcdc3e46ad09571baf0f8fa0d5b0d6094d55267b59#6`](https://preprod.cexplorer.io/tx/e24679be141c1b99a49f47fcdc3e46ad09571baf0f8fa0d5b0d6094d55267b59) |
-| `registry` (mint + spend) | [`3083d387537f9318b6ff5aeab7de5f5629d26495319b8fafd409222a`](https://preprod.cexplorer.io/script/3083d387537f9318b6ff5aeab7de5f5629d26495319b8fafd409222a) | — |
-| `protocol_params` (mint + spend) | [`b4a18f212ea3415750f709f3516357b1a72bd30346d194e563af3b00`](https://preprod.cexplorer.io/script/b4a18f212ea3415750f709f3516357b1a72bd30346d194e563af3b00) | — |
-| `issuance_cbor_hex_mint` | [`aeb9c3fbfa1150f128f5806e797c84294cfb4936a061fcf5d3975ca7`](https://preprod.cexplorer.io/script/aeb9c3fbfa1150f128f5806e797c84294cfb4936a061fcf5d3975ca7) | — |
-| `always_fail` (holds the reference scripts) | [`4bbe11a924a833ea06b488439409365ec41e270046fd9bef59c8b02d`](https://preprod.cexplorer.io/script/4bbe11a924a833ea06b488439409365ec41e270046fd9bef59c8b02d) | — |
+| `programmable_logic_base` (custody — every holder's payment credential) | [`be59f7750a5d947bb649e70d574d066791ec34a1dfee2a087c8511e3`](https://preprod.cexplorer.io/script/be59f7750a5d947bb649e70d574d066791ec34a1dfee2a087c8511e3) · [uplc.link](https://preprod-api.uplc.link/api/v1/scripts/by-hash/be59f7750a5d947bb649e70d574d066791ec34a1dfee2a087c8511e3) | [`e24679be141c1b99a49f47fcdc3e46ad09571baf0f8fa0d5b0d6094d55267b59#0`](https://preprod.cexplorer.io/tx/e24679be141c1b99a49f47fcdc3e46ad09571baf0f8fa0d5b0d6094d55267b59) |
+| `programmable_logic_global` (dispatcher) | [`b4e81fa9a3291025cd279067daf4e43578d4c3f759e5490958f58cf6`](https://preprod.cexplorer.io/script/b4e81fa9a3291025cd279067daf4e43578d4c3f759e5490958f58cf6) · [uplc.link](https://preprod-api.uplc.link/api/v1/scripts/by-hash/b4e81fa9a3291025cd279067daf4e43578d4c3f759e5490958f58cf6) | [`e24679be141c1b99a49f47fcdc3e46ad09571baf0f8fa0d5b0d6094d55267b59#1`](https://preprod.cexplorer.io/tx/e24679be141c1b99a49f47fcdc3e46ad09571baf0f8fa0d5b0d6094d55267b59) |
+| `transfer` | [`5ff03dd084ec86a164dbf9bfe890605fe9fcba8d6657328eab8bb350`](https://preprod.cexplorer.io/script/5ff03dd084ec86a164dbf9bfe890605fe9fcba8d6657328eab8bb350) · [uplc.link](https://preprod-api.uplc.link/api/v1/scripts/by-hash/5ff03dd084ec86a164dbf9bfe890605fe9fcba8d6657328eab8bb350) | [`e24679be141c1b99a49f47fcdc3e46ad09571baf0f8fa0d5b0d6094d55267b59#2`](https://preprod.cexplorer.io/tx/e24679be141c1b99a49f47fcdc3e46ad09571baf0f8fa0d5b0d6094d55267b59) |
+| `third_party` | [`4bd96a9082194ff43ddd10d3092167f5856375959ff0ca1e1478ef6a`](https://preprod.cexplorer.io/script/4bd96a9082194ff43ddd10d3092167f5856375959ff0ca1e1478ef6a) · [uplc.link](https://preprod-api.uplc.link/api/v1/scripts/by-hash/4bd96a9082194ff43ddd10d3092167f5856375959ff0ca1e1478ef6a) | [`e24679be141c1b99a49f47fcdc3e46ad09571baf0f8fa0d5b0d6094d55267b59#3`](https://preprod.cexplorer.io/tx/e24679be141c1b99a49f47fcdc3e46ad09571baf0f8fa0d5b0d6094d55267b59) |
+| `unfracking` (deployed, not reachable — see below) | [`e0a7938719cf21dfb39454c6dfb180207c52b006c02293b9cce37f18`](https://preprod.cexplorer.io/script/e0a7938719cf21dfb39454c6dfb180207c52b006c02293b9cce37f18) · [uplc.link](https://preprod-api.uplc.link/api/v1/scripts/by-hash/e0a7938719cf21dfb39454c6dfb180207c52b006c02293b9cce37f18) | [`e24679be141c1b99a49f47fcdc3e46ad09571baf0f8fa0d5b0d6094d55267b59#4`](https://preprod.cexplorer.io/tx/e24679be141c1b99a49f47fcdc3e46ad09571baf0f8fa0d5b0d6094d55267b59) |
+| `issuance_logic` | [`23b58b985141fe5ffd2eb93c5ee4fa0e11d46a934c2837c0230071fd`](https://preprod.cexplorer.io/script/23b58b985141fe5ffd2eb93c5ee4fa0e11d46a934c2837c0230071fd) · [uplc.link](https://preprod-api.uplc.link/api/v1/scripts/by-hash/23b58b985141fe5ffd2eb93c5ee4fa0e11d46a934c2837c0230071fd) | [`e24679be141c1b99a49f47fcdc3e46ad09571baf0f8fa0d5b0d6094d55267b59#5`](https://preprod.cexplorer.io/tx/e24679be141c1b99a49f47fcdc3e46ad09571baf0f8fa0d5b0d6094d55267b59) |
+| `upgrade_multisig` (upgrade authority) | [`2bb086c379276cbdd8571eecbc16c33512a93068d6a2359ab63b2e1b`](https://preprod.cexplorer.io/script/2bb086c379276cbdd8571eecbc16c33512a93068d6a2359ab63b2e1b) · [uplc.link](https://preprod-api.uplc.link/api/v1/scripts/by-hash/2bb086c379276cbdd8571eecbc16c33512a93068d6a2359ab63b2e1b) | [`e24679be141c1b99a49f47fcdc3e46ad09571baf0f8fa0d5b0d6094d55267b59#6`](https://preprod.cexplorer.io/tx/e24679be141c1b99a49f47fcdc3e46ad09571baf0f8fa0d5b0d6094d55267b59) |
+| `registry` (mint + spend) | [`3083d387537f9318b6ff5aeab7de5f5629d26495319b8fafd409222a`](https://preprod.cexplorer.io/script/3083d387537f9318b6ff5aeab7de5f5629d26495319b8fafd409222a) · [uplc.link](https://preprod-api.uplc.link/api/v1/scripts/by-hash/3083d387537f9318b6ff5aeab7de5f5629d26495319b8fafd409222a) | — |
+| `protocol_params` (mint + spend) | [`b4a18f212ea3415750f709f3516357b1a72bd30346d194e563af3b00`](https://preprod.cexplorer.io/script/b4a18f212ea3415750f709f3516357b1a72bd30346d194e563af3b00) · [uplc.link](https://preprod-api.uplc.link/api/v1/scripts/by-hash/b4a18f212ea3415750f709f3516357b1a72bd30346d194e563af3b00) | — |
+| `issuance_cbor_hex_mint` | [`aeb9c3fbfa1150f128f5806e797c84294cfb4936a061fcf5d3975ca7`](https://preprod.cexplorer.io/script/aeb9c3fbfa1150f128f5806e797c84294cfb4936a061fcf5d3975ca7) · [uplc.link](https://preprod-api.uplc.link/api/v1/scripts/by-hash/aeb9c3fbfa1150f128f5806e797c84294cfb4936a061fcf5d3975ca7) | — |
+| `always_fail` (holds the reference scripts) | [`4bbe11a924a833ea06b488439409365ec41e270046fd9bef59c8b02d`](https://preprod.cexplorer.io/script/4bbe11a924a833ea06b488439409365ec41e270046fd9bef59c8b02d) · [uplc.link](https://preprod-api.uplc.link/api/v1/scripts/by-hash/4bbe11a924a833ea06b488439409365ec41e270046fd9bef59c8b02d) | — |
 
 The reference scripts all sit at the `always_fail` address [`addr_test1wp9muydfyj5r86sxkjyy89qfxe0vg838qpr0mxl0t8ytqtgm35xpj`](https://preprod.cexplorer.io/address/addr_test1wp9muydfyj5r86sxkjyy89qfxe0vg838qpr0mxl0t8ytqtgm35xpj), which no transaction can spend from, so they can never be removed.
 
@@ -219,7 +223,7 @@ The reference scripts all sit at the `always_fail` address [`addr_test1wp9muydfy
 
 | | |
 |---|---|
-| `upgrade_cred` | `upgrade_multisig` [`2bb086c379276cbdd8571eecbc16c33512a93068d6a2359ab63b2e1b`](https://preprod.cexplorer.io/script/2bb086c379276cbdd8571eecbc16c33512a93068d6a2359ab63b2e1b) |
+| `upgrade_cred` | `upgrade_multisig` [`2bb086c379276cbdd8571eecbc16c33512a93068d6a2359ab63b2e1b`](https://preprod.cexplorer.io/script/2bb086c379276cbdd8571eecbc16c33512a93068d6a2359ab63b2e1b) · [uplc.link](https://preprod-api.uplc.link/api/v1/scripts/by-hash/2bb086c379276cbdd8571eecbc16c33512a93068d6a2359ab63b2e1b) |
 | Config UTxO | [`62e79b133ea52fd57488bb22d6e0a16035fb721da4379374e91b74cb2290b2c7#0`](https://preprod.cexplorer.io/tx/62e79b133ea52fd57488bb22d6e0a16035fb721da4379374e91b74cb2290b2c7) at [`addr_test1wq4mppkr0ynke0wc2u0we0qkcv6392fsdrt2ydv6kcajuxctckvxu`](https://preprod.cexplorer.io/address/addr_test1wq4mppkr0ynke0wc2u0we0qkcv6392fsdrt2ydv6kcajuxctckvxu) |
 | Approval tree | `AtLeast 2` of 3 key signatures |
 | Signer 1 (key hash) | `09d50e34d5d8976e5b9f455b92d6c72a9e7184d7eb242bbb07fffe44` |
@@ -247,17 +251,17 @@ Record: [`deployments/preview.json`](../deployments/preview.json) · live: `http
 
 | Validator | Script hash | Reference script UTxO |
 |---|---|---|
-| `programmable_logic_base` (custody — every holder's payment credential) | [`35622813d81ba2d6e068c7d52f6fdad5aa2a5d84b212ec3e28716c16`](https://preview.cexplorer.io/script/35622813d81ba2d6e068c7d52f6fdad5aa2a5d84b212ec3e28716c16) | [`f543e7b8126102afa7bae9e790d5616d8eff0671635900d9bf33c21a72ccb6dd#0`](https://preview.cexplorer.io/tx/f543e7b8126102afa7bae9e790d5616d8eff0671635900d9bf33c21a72ccb6dd) |
-| `programmable_logic_global` (dispatcher) | [`3b212b37b1a1fb334539c42e7473376a7fc15b60c26ae0fd4d06279e`](https://preview.cexplorer.io/script/3b212b37b1a1fb334539c42e7473376a7fc15b60c26ae0fd4d06279e) | [`f543e7b8126102afa7bae9e790d5616d8eff0671635900d9bf33c21a72ccb6dd#1`](https://preview.cexplorer.io/tx/f543e7b8126102afa7bae9e790d5616d8eff0671635900d9bf33c21a72ccb6dd) |
-| `transfer` | [`5fe7c82a32a69e5839e9da77e1e9992c1e55f7d372c3d58d8f744ef7`](https://preview.cexplorer.io/script/5fe7c82a32a69e5839e9da77e1e9992c1e55f7d372c3d58d8f744ef7) | [`f543e7b8126102afa7bae9e790d5616d8eff0671635900d9bf33c21a72ccb6dd#2`](https://preview.cexplorer.io/tx/f543e7b8126102afa7bae9e790d5616d8eff0671635900d9bf33c21a72ccb6dd) |
-| `third_party` | [`4c601638f4ee5ad3ba71d4d1b8a0b24b9117b7b3a679c66a96dfb7c6`](https://preview.cexplorer.io/script/4c601638f4ee5ad3ba71d4d1b8a0b24b9117b7b3a679c66a96dfb7c6) | [`f543e7b8126102afa7bae9e790d5616d8eff0671635900d9bf33c21a72ccb6dd#3`](https://preview.cexplorer.io/tx/f543e7b8126102afa7bae9e790d5616d8eff0671635900d9bf33c21a72ccb6dd) |
-| `unfracking` (deployed, not reachable — see below) | [`2798c1fcdc5f2b2b4ab9a72ce68add485d81915c5430e4ac79afc87b`](https://preview.cexplorer.io/script/2798c1fcdc5f2b2b4ab9a72ce68add485d81915c5430e4ac79afc87b) | [`f543e7b8126102afa7bae9e790d5616d8eff0671635900d9bf33c21a72ccb6dd#4`](https://preview.cexplorer.io/tx/f543e7b8126102afa7bae9e790d5616d8eff0671635900d9bf33c21a72ccb6dd) |
-| `issuance_logic` | [`621131d2df1acfdad5928a34572834cde904502441d6d41c642a10f6`](https://preview.cexplorer.io/script/621131d2df1acfdad5928a34572834cde904502441d6d41c642a10f6) | [`f543e7b8126102afa7bae9e790d5616d8eff0671635900d9bf33c21a72ccb6dd#5`](https://preview.cexplorer.io/tx/f543e7b8126102afa7bae9e790d5616d8eff0671635900d9bf33c21a72ccb6dd) |
-| `upgrade_multisig` (upgrade authority) | [`03322dd0912f1c36b67cce2aa5cebe8ff1dde6c7dbf365206b07e2fd`](https://preview.cexplorer.io/script/03322dd0912f1c36b67cce2aa5cebe8ff1dde6c7dbf365206b07e2fd) | [`f543e7b8126102afa7bae9e790d5616d8eff0671635900d9bf33c21a72ccb6dd#6`](https://preview.cexplorer.io/tx/f543e7b8126102afa7bae9e790d5616d8eff0671635900d9bf33c21a72ccb6dd) |
-| `registry` (mint + spend) | [`e5b339ef5b16d6c460759aca1d60e5e045a6f01da4a11b4ee0fec09a`](https://preview.cexplorer.io/script/e5b339ef5b16d6c460759aca1d60e5e045a6f01da4a11b4ee0fec09a) | — |
-| `protocol_params` (mint + spend) | [`1d2026310c70f07ac25e39d591055723f5f8a84ac0de229eb0525720`](https://preview.cexplorer.io/script/1d2026310c70f07ac25e39d591055723f5f8a84ac0de229eb0525720) | — |
-| `issuance_cbor_hex_mint` | [`aed824ff0432c6e40c4cc7381890496dd5bcb9e2fa39af7c8abd88c3`](https://preview.cexplorer.io/script/aed824ff0432c6e40c4cc7381890496dd5bcb9e2fa39af7c8abd88c3) | — |
-| `always_fail` (holds the reference scripts) | [`f56ecc476fe566d166e9f9cbf3eb935f2f939247abe44bf746a8d16a`](https://preview.cexplorer.io/script/f56ecc476fe566d166e9f9cbf3eb935f2f939247abe44bf746a8d16a) | — |
+| `programmable_logic_base` (custody — every holder's payment credential) | [`35622813d81ba2d6e068c7d52f6fdad5aa2a5d84b212ec3e28716c16`](https://preview.cexplorer.io/script/35622813d81ba2d6e068c7d52f6fdad5aa2a5d84b212ec3e28716c16) · [uplc.link](https://preview-api.uplc.link/api/v1/scripts/by-hash/35622813d81ba2d6e068c7d52f6fdad5aa2a5d84b212ec3e28716c16) | [`f543e7b8126102afa7bae9e790d5616d8eff0671635900d9bf33c21a72ccb6dd#0`](https://preview.cexplorer.io/tx/f543e7b8126102afa7bae9e790d5616d8eff0671635900d9bf33c21a72ccb6dd) |
+| `programmable_logic_global` (dispatcher) | [`3b212b37b1a1fb334539c42e7473376a7fc15b60c26ae0fd4d06279e`](https://preview.cexplorer.io/script/3b212b37b1a1fb334539c42e7473376a7fc15b60c26ae0fd4d06279e) · [uplc.link](https://preview-api.uplc.link/api/v1/scripts/by-hash/3b212b37b1a1fb334539c42e7473376a7fc15b60c26ae0fd4d06279e) | [`f543e7b8126102afa7bae9e790d5616d8eff0671635900d9bf33c21a72ccb6dd#1`](https://preview.cexplorer.io/tx/f543e7b8126102afa7bae9e790d5616d8eff0671635900d9bf33c21a72ccb6dd) |
+| `transfer` | [`5fe7c82a32a69e5839e9da77e1e9992c1e55f7d372c3d58d8f744ef7`](https://preview.cexplorer.io/script/5fe7c82a32a69e5839e9da77e1e9992c1e55f7d372c3d58d8f744ef7) · [uplc.link](https://preview-api.uplc.link/api/v1/scripts/by-hash/5fe7c82a32a69e5839e9da77e1e9992c1e55f7d372c3d58d8f744ef7) | [`f543e7b8126102afa7bae9e790d5616d8eff0671635900d9bf33c21a72ccb6dd#2`](https://preview.cexplorer.io/tx/f543e7b8126102afa7bae9e790d5616d8eff0671635900d9bf33c21a72ccb6dd) |
+| `third_party` | [`4c601638f4ee5ad3ba71d4d1b8a0b24b9117b7b3a679c66a96dfb7c6`](https://preview.cexplorer.io/script/4c601638f4ee5ad3ba71d4d1b8a0b24b9117b7b3a679c66a96dfb7c6) · [uplc.link](https://preview-api.uplc.link/api/v1/scripts/by-hash/4c601638f4ee5ad3ba71d4d1b8a0b24b9117b7b3a679c66a96dfb7c6) | [`f543e7b8126102afa7bae9e790d5616d8eff0671635900d9bf33c21a72ccb6dd#3`](https://preview.cexplorer.io/tx/f543e7b8126102afa7bae9e790d5616d8eff0671635900d9bf33c21a72ccb6dd) |
+| `unfracking` (deployed, not reachable — see below) | [`2798c1fcdc5f2b2b4ab9a72ce68add485d81915c5430e4ac79afc87b`](https://preview.cexplorer.io/script/2798c1fcdc5f2b2b4ab9a72ce68add485d81915c5430e4ac79afc87b) · [uplc.link](https://preview-api.uplc.link/api/v1/scripts/by-hash/2798c1fcdc5f2b2b4ab9a72ce68add485d81915c5430e4ac79afc87b) | [`f543e7b8126102afa7bae9e790d5616d8eff0671635900d9bf33c21a72ccb6dd#4`](https://preview.cexplorer.io/tx/f543e7b8126102afa7bae9e790d5616d8eff0671635900d9bf33c21a72ccb6dd) |
+| `issuance_logic` | [`621131d2df1acfdad5928a34572834cde904502441d6d41c642a10f6`](https://preview.cexplorer.io/script/621131d2df1acfdad5928a34572834cde904502441d6d41c642a10f6) · [uplc.link](https://preview-api.uplc.link/api/v1/scripts/by-hash/621131d2df1acfdad5928a34572834cde904502441d6d41c642a10f6) | [`f543e7b8126102afa7bae9e790d5616d8eff0671635900d9bf33c21a72ccb6dd#5`](https://preview.cexplorer.io/tx/f543e7b8126102afa7bae9e790d5616d8eff0671635900d9bf33c21a72ccb6dd) |
+| `upgrade_multisig` (upgrade authority) | [`03322dd0912f1c36b67cce2aa5cebe8ff1dde6c7dbf365206b07e2fd`](https://preview.cexplorer.io/script/03322dd0912f1c36b67cce2aa5cebe8ff1dde6c7dbf365206b07e2fd) · [uplc.link](https://preview-api.uplc.link/api/v1/scripts/by-hash/03322dd0912f1c36b67cce2aa5cebe8ff1dde6c7dbf365206b07e2fd) | [`f543e7b8126102afa7bae9e790d5616d8eff0671635900d9bf33c21a72ccb6dd#6`](https://preview.cexplorer.io/tx/f543e7b8126102afa7bae9e790d5616d8eff0671635900d9bf33c21a72ccb6dd) |
+| `registry` (mint + spend) | [`e5b339ef5b16d6c460759aca1d60e5e045a6f01da4a11b4ee0fec09a`](https://preview.cexplorer.io/script/e5b339ef5b16d6c460759aca1d60e5e045a6f01da4a11b4ee0fec09a) · [uplc.link](https://preview-api.uplc.link/api/v1/scripts/by-hash/e5b339ef5b16d6c460759aca1d60e5e045a6f01da4a11b4ee0fec09a) | — |
+| `protocol_params` (mint + spend) | [`1d2026310c70f07ac25e39d591055723f5f8a84ac0de229eb0525720`](https://preview.cexplorer.io/script/1d2026310c70f07ac25e39d591055723f5f8a84ac0de229eb0525720) · [uplc.link](https://preview-api.uplc.link/api/v1/scripts/by-hash/1d2026310c70f07ac25e39d591055723f5f8a84ac0de229eb0525720) | — |
+| `issuance_cbor_hex_mint` | [`aed824ff0432c6e40c4cc7381890496dd5bcb9e2fa39af7c8abd88c3`](https://preview.cexplorer.io/script/aed824ff0432c6e40c4cc7381890496dd5bcb9e2fa39af7c8abd88c3) · [uplc.link](https://preview-api.uplc.link/api/v1/scripts/by-hash/aed824ff0432c6e40c4cc7381890496dd5bcb9e2fa39af7c8abd88c3) | — |
+| `always_fail` (holds the reference scripts) | [`f56ecc476fe566d166e9f9cbf3eb935f2f939247abe44bf746a8d16a`](https://preview.cexplorer.io/script/f56ecc476fe566d166e9f9cbf3eb935f2f939247abe44bf746a8d16a) · [uplc.link](https://preview-api.uplc.link/api/v1/scripts/by-hash/f56ecc476fe566d166e9f9cbf3eb935f2f939247abe44bf746a8d16a) | — |
 
 The reference scripts all sit at the `always_fail` address [`addr_test1wr6kanz8dljkd5txa8uuhultjd0jlyujg747gjlhg65dz6sng9jsy`](https://preview.cexplorer.io/address/addr_test1wr6kanz8dljkd5txa8uuhultjd0jlyujg747gjlhg65dz6sng9jsy), which no transaction can spend from, so they can never be removed.
 
@@ -265,11 +269,12 @@ The reference scripts all sit at the `always_fail` address [`addr_test1wr6kanz8d
 
 | | |
 |---|---|
-| `upgrade_cred` | `upgrade_multisig` [`03322dd0912f1c36b67cce2aa5cebe8ff1dde6c7dbf365206b07e2fd`](https://preview.cexplorer.io/script/03322dd0912f1c36b67cce2aa5cebe8ff1dde6c7dbf365206b07e2fd) |
+| `upgrade_cred` | `upgrade_multisig` [`03322dd0912f1c36b67cce2aa5cebe8ff1dde6c7dbf365206b07e2fd`](https://preview.cexplorer.io/script/03322dd0912f1c36b67cce2aa5cebe8ff1dde6c7dbf365206b07e2fd) · [uplc.link](https://preview-api.uplc.link/api/v1/scripts/by-hash/03322dd0912f1c36b67cce2aa5cebe8ff1dde6c7dbf365206b07e2fd) |
 | Config UTxO | [`1b8b96d4e95d5d0a4bd43bbc6859e4d56bf029b0e12ac0e2b5e954d7296f15bd#0`](https://preview.cexplorer.io/tx/1b8b96d4e95d5d0a4bd43bbc6859e4d56bf029b0e12ac0e2b5e954d7296f15bd) at [`addr_test1wqpnytwsjyh3cd4k0n8z4fwwh68lrh0xcldlxefqdvr79lgz2c996`](https://preview.cexplorer.io/address/addr_test1wqpnytwsjyh3cd4k0n8z4fwwh68lrh0xcldlxefqdvr79lgz2c996) |
 | Approval tree | `AtLeast 1` of 2 key signatures |
 | Signer 1 (key hash) | `ebdf05dcd3e11ed3a35818eb548fb0afa7dcabe77f8c9d896671de8a` |
 | Signer 2 (key hash) | `b0f1bcdce09d3b4dd3e3086fa96ae2a574f4d11ff864127779f8b8c0` |
+
 
 ---
 
@@ -307,7 +312,9 @@ The first returns the `ProtocolParams` datum (fields in the order of
 If either UTxO is no longer the one listed above, the configuration has
 changed since this page was written.
 
-**Check the source on uplc.link.** Open <https://uplc.link/verify> with
+**Check the source on uplc.link.** Open <https://uplc.link/verify> (or the
+[preprod](https://preprod.uplc.link/verify) or
+[preview](https://preview.uplc.link/verify) instance) with
 repository `https://github.com/cardano-foundation/cip113-programmable-tokens`,
 commit `6b75ba3286b4692ca23059ff51285db357fb09c6` and compiler
 `v1.1.23+8949565`, then apply the parameters from the record.
